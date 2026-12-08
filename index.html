@@ -1,0 +1,571 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="GoalPulse Africa brings you the latest football news, transfer updates and match stories.">
+<title>GoalPulse Africa | The Heartbeat of Football</title>
+
+<style>
+:root {
+  --navy:#071426;
+  --navy2:#10233d;
+  --gold:#f2bd45;
+  --white:#ffffff;
+  --muted:#aebbd0;
+  --bg:#f3f5f8;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#172235}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.brand{font-size:23px;font-weight:800;color:var(--gold)}
+.brand span{color:white}
+nav{display:flex;gap:15px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px}
+nav a:hover{color:var(--gold)}
+.hero{background:linear-gradient(120deg,#071426,#17375b);color:white;padding:55px 6%;text-align:center}
+.hero h1{font-size:38px;margin:0 0 12px}
+.hero h1 span{color:var(--gold)}
+.hero p{color:#d0d9e7}
+.container{max-width:1100px;margin:auto;padding:25px 5%}
+.section-title{border-left:5px solid var(--gold);padding-left:12px;margin:15px 0 22px}
+.categories{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:20px}
+button,.category-btn{border:0;border-radius:6px;padding:11px 15px;background:var(--navy2);color:white;cursor:pointer}
+button:hover,.category-btn:hover{background:#244b75}
+.category-btn.active{background:var(--gold);color:#172235}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ccd3dd;border-radius:6px;margin:7px 0 14px;font:inherit}
+textarea{min-height:120px;resize:vertical}
+.search{max-width:500px}
+.news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.news-card{background:white;border-radius:10px;overflow:hidden;box-shadow:0 3px 14px #00000010}
+.news-card img{width:100%;height:180px;object-fit:cover;background:#dce2e9}
+.news-card .inside{padding:16px}
+.news-card h3{margin:8px 0}
+.news-card p{color:#64748b;line-height:1.5}
+.tag{color:#9b6b00;font-size:12px;font-weight:bold;text-transform:uppercase}
+.read-btn{margin-top:8px}
+.panel{background:white;padding:20px;border-radius:10px;margin:20px 0;box-shadow:0 3px 14px #0000000c}
+.hidden{display:none!important}
+#articleView{background:white;padding:22px;border-radius:10px;margin-top:20px}
+#articleView img{width:100%;max-height:420px;object-fit:cover;border-radius:8px}
+.article-content{white-space:pre-wrap;line-height:1.8;margin-top:20px}
+.admin-label{color:#9b6b00;font-weight:bold}
+.status{color:#64748b;font-size:13px}
+footer{background:var(--navy);color:#c5d0df;text-align:center;padding:25px;margin-top:40px}
+footer strong{color:var(--gold)}
+.message{padding:10px;border-radius:6px;background:#eef3fa;margin:10px 0;display:none}
+.danger{background:#9e2929}
+@media(max-width:600px){
+ .hero{padding:40px 5%}
+ .hero h1{font-size:29px}
+ header{justify-content:center;text-align:center}
+ nav{justify-content:center}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">GOALPULSE <span>AFRICA</span></div>
+  <nav>
+    <a href="#" onclick="showHome()">Home</a>
+    <a href="#news">Latest News</a>
+    <a href="#news" onclick="chooseCategory('Transfers')">Transfers</a>
+    <a href="#news" onclick="chooseCategory('Premier League')">Premier League</a>
+    <a href="#news" onclick="chooseCategory('La Liga')">La Liga</a>
+    <a href="#about">About</a>
+    <a href="#admin">Admin</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>The Heartbeat of <span>Football</span></h1>
+  <p>Breaking news. Transfer updates. Stories that matter.</p>
+</section>
+
+<main class="container">
+
+  <section id="homeSection">
+    <h2 class="section-title" id="news">Latest Football News</h2>
+
+    <input class="search" id="searchInput"
+      placeholder="Search football news..."
+      oninput="renderArticles()">
+
+    <div class="categories">
+      <button class="category-btn active" onclick="chooseCategory('All',this)">All News</button>
+      <button class="category-btn" onclick="chooseCategory('Transfers',this)">Transfers</button>
+      <button class="category-btn" onclick="chooseCategory('Premier League',this)">Premier League</button>
+      <button class="category-btn" onclick="chooseCategory('La Liga',this)">La Liga</button>
+      <button class="category-btn" onclick="chooseCategory('Champions League',this)">Champions League</button>
+      <button class="category-btn" onclick="chooseCategory('African Football',this)">African Football</button>
+    </div>
+
+    <p id="loadingMessage" class="status">Loading football news...</p>
+    <div id="newsGrid" class="news-grid"></div>
+  </section>
+
+  <section id="articleView" class="hidden">
+    <button onclick="showHome()">← Back to news</button>
+    <div id="articleDetails"></div>
+  </section>
+
+  <section id="about" class="panel">
+    <h2 class="section-title">About GoalPulse Africa</h2>
+    <p>GoalPulse Africa brings football fans closer to the game through football news, transfer updates and stories from around the world.</p>
+    <p><strong>The Heartbeat of Football.</strong></p>
+  </section>
+
+  <section id="admin" class="panel">
+    <h2 class="section-title">Administrator Dashboard</h2>
+    <p class="status">Only authorized administrators can publish and manage articles.</p>
+
+    <div id="loginArea">
+      <h3>Admin Login</h3>
+      <label>Email address</label>
+      <input id="loginEmail" type="email" placeholder="Your admin email">
+      <label>Password</label>
+      <input id="loginPassword" type="password" placeholder="Your password">
+      <button id="loginButton" onclick="login()">Login</button>
+      <p id="loginMessage" class="message"></p>
+    </div>
+
+    <div id="adminArea" class="hidden">
+      <p class="admin-label">Administrator logged in</p>
+      <button class="danger" onclick="logout()">Logout</button>
+
+      <h3 id="formHeading">Publish a football article</h3>
+      <form id="articleForm">
+        <label>Article title</label>
+        <input id="title" required maxlength="150" placeholder="Enter article headline">
+
+        <label>Category</label>
+        <select id="category" required>
+          <option value="Transfers">Transfers</option>
+          <option value="Premier League">Premier League</option>
+          <option value="La Liga">La Liga</option>
+          <option value="Champions League">Champions League</option>
+          <option value="African Football">African Football</option>
+          <option value="Other Football News">Other Football News</option>
+        </select>
+
+        <label>Featured image URL (optional)</label>
+        <input id="imageUrl" type="url" placeholder="https://example.com/image.jpg">
+
+        <label>Short description</label>
+        <textarea id="description" required maxlength="400" placeholder="Write a short summary..."></textarea>
+
+        <label>Full article</label>
+        <textarea id="content" required placeholder="Write the complete football article..."></textarea>
+
+        <button type="submit" id="publishButton">Publish Article</button>
+        <button type="button" onclick="resetForm()">Clear Form</button>
+        <p id="adminMessage" class="message"></p>
+      </form>
+
+      <h3>Your Articles</h3>
+      <div id="adminArticles"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <strong>GOALPULSE AFRICA</strong>
+  <p>The Heartbeat of Football.</p>
+  <p>© <span id="year"></span> GoalPulse Africa. All rights reserved.</p>
+</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  getDoc,
+  doc,
+  updateDoc,
+  deleteDoc,
+  query,
+  where,
+  orderBy,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+// YOUR FIREBASE PROJECT CONFIGURATION
+const firebaseConfig = {
+  apiKey: "AIzaSyBftWbaD8sTiwKA7oHxKodmGH--YKWkyzk",
+  authDomain: "goalpusleafrica.firebaseapp.com",
+  projectId: "goalpusleafrica",
+  storageBucket: "goalpusleafrica.firebasestorage.app",
+  messagingSenderId: "375183804721",
+  appId: "1:375183804721:web:b52101921e0e84c412c810",
+  measurementId: "G-XZ9XCRWZHH"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let articles = [];
+let currentCategory = "All";
+let editingId = null;
+let currentUser = null;
+
+const $ = id => document.getElementById(id);
+
+function showMessage(id, message) {
+  const box = $(id);
+  box.textContent = message;
+  box.style.display = "block";
+}
+
+function hideMessage(id) {
+  $(id).style.display = "none";
+}
+
+function safeImageUrl(url) {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" ? parsed.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function formatDate(timestamp) {
+  if (!timestamp || !timestamp.toDate) return "";
+  return timestamp.toDate().toLocaleDateString();
+}
+
+function makeElement(tag, text, className) {
+  const element = document.createElement(tag);
+  element.textContent = text || "";
+  if (className) element.className = className;
+  return element;
+}
+
+async function loadArticles() {
+  $("loadingMessage").textContent = "Loading football news...";
+  $("newsGrid").replaceChildren();
+
+  try {
+    let result;
+
+    if (currentUser) {
+      result = await getDocs(collection(db, "articles"));
+    } else {
+      const publicQuery = query(
+        collection(db, "articles"),
+        where("status", "==", "published"),
+        orderBy("createdAt", "desc")
+      );
+      result = await getDocs(publicQuery);
+    }
+
+    articles = result.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
+
+    articles.sort((a,b) => {
+      const first = a.createdAt?.toMillis?.() || 0;
+      const second = b.createdAt?.toMillis?.() || 0;
+      return second - first;
+    });
+
+    $("loadingMessage").textContent =
+      articles.length ? "" : "No football articles published yet.";
+
+    renderArticles();
+    if (currentUser) renderAdminArticles();
+
+  } catch (error) {
+    console.error(error);
+    $("loadingMessage").textContent =
+      "Could not load news. Please check your internet connection and Firestore rules.";
+  }
+}
+
+function renderArticles() {
+  const grid = $("newsGrid");
+  grid.replaceChildren();
+
+  const search = $("searchInput").value.trim().toLowerCase();
+
+  const filtered = articles.filter(article => {
+    const categoryMatch =
+      currentCategory === "All" || article.category === currentCategory;
+
+    const searchMatch =
+      (article.title || "").toLowerCase().includes(search) ||
+      (article.description || "").toLowerCase().includes(search) ||
+      (article.category || "").toLowerCase().includes(search);
+
+    const published = currentUser || article.status === "published";
+    return categoryMatch && searchMatch && published;
+  });
+
+  if (!filtered.length) {
+    grid.append(makeElement("p", "No matching articles found."));
+    return;
+  }
+
+  filtered.forEach(article => {
+    const card = document.createElement("article");
+    card.className = "news-card";
+
+    const image = document.createElement("img");
+    const imageUrl = safeImageUrl(article.imageUrl || "");
+    image.src = imageUrl || "https://placehold.co/700x400/10233d/ffffff?text=GoalPulse+Africa";
+    image.alt = article.title || "Football news";
+    image.loading = "lazy";
+    card.append(image);
+
+    const inside = document.createElement("div");
+    inside.className = "inside";
+    inside.append(makeElement("span", article.category, "tag"));
+    inside.append(makeElement("h3", article.title));
+    inside.append(makeElement("p", article.description));
+    inside.append(makeElement("p", formatDate(article.createdAt), "status"));
+
+    const read = makeElement("button", "Read Full Story", "read-btn");
+    read.addEventListener("click", () => openArticle(article.id));
+    inside.append(read);
+
+    if (currentUser && article.status !== "published") {
+      inside.append(makeElement("p", "Draft / unpublished", "status"));
+    }
+
+    card.append(inside);
+    grid.append(card);
+  });
+}
+
+function chooseCategory(category, button) {
+  currentCategory = category;
+  document.querySelectorAll(".category-btn").forEach(item => {
+    item.classList.remove("active");
+  });
+  if (button) button.classList.add("active");
+  renderArticles();
+}
+
+async function openArticle(id) {
+  const article = articles.find(item => item.id === id);
+  if (!article) return;
+
+  $("homeSection").classList.add("hidden");
+  $("about").classList.add("hidden");
+  $("articleView").classList.remove("hidden");
+
+  const details = $("articleDetails");
+  details.replaceChildren();
+
+  details.append(makeElement("p", article.category, "tag"));
+  details.append(makeElement("h1", article.title));
+  details.append(makeElement("p", formatDate(article.createdAt), "status"));
+
+  const imageUrl = safeImageUrl(article.imageUrl || "");
+  if (imageUrl) {
+    const image = document.createElement("img");
+    image.src = imageUrl;
+    image.alt = article.title || "Football article image";
+    details.append(image);
+  }
+
+  details.append(makeElement("p", article.description));
+  details.append(makeElement("div", article.content, "article-content"));
+  window.scrollTo(0, 0);
+}
+
+function showHome() {
+  $("homeSection").classList.remove("hidden");
+  $("about").classList.remove("hidden");
+  $("articleView").classList.add("hidden");
+  window.scrollTo(0, 0);
+}
+
+async function login() {
+  hideMessage("loginMessage");
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+
+  if (!email || !password) {
+    showMessage("loginMessage", "Enter your email and password.");
+    return;
+  }
+
+  $("loginButton").disabled = true;
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    $("loginPassword").value = "";
+    showMessage("loginMessage", "Login successful.");
+  } catch (error) {
+    console.error(error);
+    showMessage("loginMessage", "Login failed. Check your email and password.");
+  } finally {
+    $("loginButton").disabled = false;
+  }
+}
+
+async function logout() {
+  await signOut(auth);
+  resetForm();
+}
+
+function resetForm() {
+  $("articleForm").reset();
+  editingId = null;
+  $("formHeading").textContent = "Publish a football article";
+  $("publishButton").textContent = "Publish Article";
+  hideMessage("adminMessage");
+}
+
+$("articleForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  hideMessage("adminMessage");
+
+  if (!currentUser) {
+    showMessage("adminMessage", "Please log in first.");
+    return;
+  }
+
+  const title = $("title").value.trim();
+  const category = $("category").value;
+  const imageUrl = $("imageUrl").value.trim();
+  const description = $("description").value.trim();
+  const content = $("content").value.trim();
+
+  if (!title || !description || !content) {
+    showMessage("adminMessage", "Please complete all required fields.");
+    return;
+  }
+
+  if (imageUrl && !safeImageUrl(imageUrl)) {
+    showMessage("adminMessage", "Please use a valid HTTPS image URL.");
+    return;
+  }
+
+  const articleData = {
+    title,
+    category,
+    imageUrl,
+    description,
+    content,
+    status: "published",
+    updatedAt: serverTimestamp()
+  };
+
+  $("publishButton").disabled = true;
+
+  try {
+    if (editingId) {
+      await updateDoc(doc(db, "articles", editingId), articleData);
+      showMessage("adminMessage", "Article updated successfully.");
+    } else {
+      await addDoc(collection(db, "articles"), {
+        ...articleData,
+        createdAt: serverTimestamp()
+      });
+      showMessage("adminMessage", "Article published successfully!");
+    }
+
+    resetForm();
+    await loadArticles();
+
+  } catch (error) {
+    console.error(error);
+    showMessage("adminMessage", "Could not save article. Please check your connection and permissions.");
+  } finally {
+    $("publishButton").disabled = false;
+  }
+});
+
+function renderAdminArticles() {
+  const area = $("adminArticles");
+  area.replaceChildren();
+
+  articles.forEach(article => {
+    const item = document.createElement("div");
+    item.className = "panel";
+
+    item.append(makeElement("strong", article.title));
+    item.append(makeElement("p", article.status || "No status", "status"));
+
+    const edit = makeElement("button", "Edit");
+    edit.addEventListener("click", () => editArticle(article.id));
+    item.append(edit);
+
+    const remove = makeElement("button", "Delete");
+    remove.className = "danger";
+    remove.style.marginLeft = "8px";
+    remove.addEventListener("click", () => removeArticle(article.id));
+    item.append(remove);
+
+    area.append(item);
+  });
+}
+
+function editArticle(id) {
+  const article = articles.find(item => item.id === id);
+  if (!article) return;
+
+  editingId = id;
+  $("title").value = article.title || "";
+  $("category").value = article.category || "Other Football News";
+  $("imageUrl").value = article.imageUrl || "";
+  $("description").value = article.description || "";
+  $("content").value = article.content || "";
+  $("formHeading").textContent = "Edit article";
+  $("publishButton").textContent = "Save Changes";
+  $("articleForm").scrollIntoView({behavior:"smooth"});
+}
+
+async function removeArticle(id) {
+  if (!currentUser) return;
+  if (!confirm("Are you sure you want to delete this article?")) return;
+
+  try {
+    await deleteDoc(doc(db, "articles", id));
+    if (editingId === id) resetForm();
+    await loadArticles();
+    showMessage("adminMessage", "Article deleted.");
+  } catch (error) {
+    console.error(error);
+    showMessage("adminMessage", "Could not delete this article.");
+  }
+}
+
+onAuthStateChanged(auth, async user => {
+  currentUser = user;
+
+  $("loginArea").classList.toggle("hidden", !!user);
+  $("adminArea").classList.toggle("hidden", !user);
+
+  await loadArticles();
+});
+
+// Make functions available to the page buttons.
+window.login = login;
+window.logout = logout;
+window.resetForm = resetForm;
+window.showHome = showHome;
+window.chooseCategory = chooseCategory;
+
+$("year").textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
